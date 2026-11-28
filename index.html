@@ -53,52 +53,6 @@
       user-select: none;
     }
 
-    .top-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 10px;
-    }
-    .brand-wrap {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .brand-logo {
-      width: 24px;
-      height: 24px;
-      border-radius: 7px;
-      background: linear-gradient(135deg, var(--cyan), var(--violet));
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      color: #fff;
-      font-weight: 800;
-      font-size: 0.8rem;
-    }
-    .brand-name {
-      font-size: 1rem;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-    }
-    .brand-name span {
-      background: linear-gradient(90deg, var(--cyan), #a78bfa);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .config-circle-btn {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-
     .view-section { display: none; width: 100%; }
     .view-section.active { display: block; }
 
@@ -149,17 +103,9 @@
       gap: 8px;
     }
     .song-title {
-      font-size: 0.98rem;
+      font-size: 1.02rem;
       font-weight: 700;
       color: var(--text);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .song-meta {
-      font-size: 0.74rem;
-      color: var(--muted);
-      margin-top: 2px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -180,7 +126,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
     .time-txt {
       font-size: 0.72rem;
@@ -206,7 +152,7 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      font-size: 0.68rem;
+      font-size: 0.7rem;
       font-weight: 700;
       flex-shrink: 0;
     }
@@ -216,33 +162,61 @@
       color: var(--cyan);
       background: var(--solo-bg);
     }
+
+    /* Botons de Loop A, B i × més grans i accessibles */
     .loop-group {
       display: flex;
       align-items: center;
-      gap: 3px;
+      gap: 5px;
     }
-    .loop-chip {
+    .loop-btn {
       background: var(--surface-2);
       border: 1px solid var(--border);
       color: var(--muted);
-      font-size: 0.68rem;
+      font-size: 0.82rem;
       font-weight: 700;
-      padding: 5px 7px;
-      border-radius: 7px;
+      min-width: 34px;
+      height: 34px;
+      padding: 0 8px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
-      white-space: nowrap;
     }
-    .loop-chip:active {
+    .loop-btn:active {
       background: var(--violet);
       border-color: var(--violet);
       color: #fff;
     }
-    .loop-chip.on {
+    .loop-btn.on {
       background: var(--solo-bg);
       border-color: var(--cyan);
       color: var(--cyan);
     }
-    .loop-chip:disabled { opacity: 0.3; cursor: not-allowed; }
+    .loop-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+    .action-chip {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.72rem;
+      font-weight: 700;
+      height: 32px;
+      padding: 0 8px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .action-chip:active {
+      background: var(--violet);
+      border-color: var(--violet);
+      color: #fff;
+    }
+    .action-chip:disabled { opacity: 0.3; cursor: not-allowed; }
 
     .play-violet-btn {
       width: 46px;
@@ -330,7 +304,6 @@
 
     .section-header {
       display: flex;
-      justify-content: space-between;
       align-items: center;
       margin-bottom: 6px;
     }
@@ -519,7 +492,7 @@
       text-overflow: ellipsis;
     }
     .folder-list {
-      max-height: 60dvh;
+      max-height: 68dvh;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -596,16 +569,6 @@
 </head>
 <body>
 
-  <div class="top-header">
-    <div class="brand-wrap">
-      <div class="brand-logo">S</div>
-      <div class="brand-name">Stem<span>Studio</span></div>
-    </div>
-    <button type="button" class="config-circle-btn" onclick="toggleConfig()" aria-label="Configuració">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-    </button>
-  </div>
-
   <div id="configCard" class="config-panel" style="display:none">
     <div style="font-size:0.75rem;color:var(--muted);font-weight:600">URL del servei Google Apps Script</div>
     <div class="config-row">
@@ -619,10 +582,7 @@
 
     <div class="card">
       <div class="player-top-info">
-        <div style="min-width:0;flex:1">
-          <div id="activeSongHeader" class="song-title">Cap cançó carregada</div>
-          <div id="songSubHeader" class="song-meta">Obre la Biblioteca per triar pistes</div>
-        </div>
+        <div id="activeSongHeader" class="song-title" style="flex:1;min-width:0">Cap cançó carregada</div>
         <div id="bpmBadge" class="bpm-pill-tag">-- BPM</div>
       </div>
 
@@ -634,9 +594,9 @@
 
       <div class="transport-controls">
         <div class="loop-group">
-          <button type="button" id="btnLoopA" class="loop-chip" onclick="setLoopPoint('A')" disabled>A</button>
-          <button type="button" id="btnLoopB" class="loop-chip" onclick="setLoopPoint('B')" disabled>B</button>
-          <button type="button" id="btnLoopClear" class="loop-chip" onclick="clearLoop()" disabled>×</button>
+          <button type="button" id="btnLoopA" class="loop-btn" onclick="setLoopPoint('A')" disabled>A</button>
+          <button type="button" id="btnLoopB" class="loop-btn" onclick="setLoopPoint('B')" disabled>B</button>
+          <button type="button" id="btnLoopClear" class="loop-btn" onclick="clearLoop()" disabled>×</button>
         </div>
 
         <button type="button" id="btnStop" class="icon-action-btn" onclick="stopPlayback()" disabled aria-label="Aturar">
@@ -648,7 +608,7 @@
         </button>
 
         <div class="right-transport-group">
-          <button type="button" id="btnSyncBeat1" class="loop-chip" style="color:var(--text)" onclick="alignBeatOneHere()" disabled>Cop 1</button>
+          <button type="button" id="btnSyncBeat1" class="action-chip" onclick="alignBeatOneHere()" disabled>Cop 1</button>
           <button type="button" id="btnCountIn" class="icon-action-btn" onclick="toggleCountIn()" style="width:auto;padding:0 6px;border-radius:8px">
             1-2-3-4
           </button>
@@ -685,7 +645,6 @@
     <div class="card">
       <div class="section-header">
         <span class="section-title">Mesclador</span>
-        <span style="font-size:0.72rem;color:var(--muted)">Solo / Silenci</span>
       </div>
       <div id="mixerContainer">
         <div style="color:var(--muted);font-size:0.82rem;text-align:center;padding:20px 8px">
@@ -726,9 +685,9 @@
   <div id="view-browser" class="view-section">
     <div class="card">
       <div class="browser-bar">
-        <button type="button" id="btnBack" class="loop-chip" style="padding:6px 10px;font-size:0.76rem;color:var(--text)" onclick="goBackFolder()" disabled>Enrere</button>
+        <button type="button" id="btnBack" class="action-chip" onclick="goBackFolder()" disabled>Enrere</button>
         <div id="currentFolderName" class="folder-path">Google Drive</div>
-        <button type="button" class="loop-chip" style="padding:6px 10px;font-size:0.76rem;color:var(--text)" onclick="browseFolder('root')">Inici</button>
+        <button type="button" class="action-chip" onclick="browseFolder('root')">Inici</button>
       </div>
 
       <div id="stemsReadyBox" class="stems-ready-box" style="display:none">
@@ -760,7 +719,7 @@
 
 <script>
   // POSA AQUÍ LA TEVA URL DE GOOGLE APPS SCRIPT ENTRE LES COMETES:
-  var DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/EL_TEU_CODI_LLARG/exec";
+  var DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxjX5ovV6XK4qMl9FxnZX3rpT-tQApnfGlBq3k-7Spf_cmWeLNGxBlqG-tW3waRKSs8/exec";
 
   window.onerror = function(msg) {
     var st = document.getElementById("statusText");
@@ -1000,11 +959,6 @@
     }
   }
 
-  function toggleConfig() {
-    var el = document.getElementById("configCard");
-    el.style.display = (el.style.display === "none") ? "block" : "none";
-  }
-
   function setStatus(msg) {
     document.getElementById("statusText").textContent = msg;
   }
@@ -1215,7 +1169,7 @@
       document.getElementById("seekBar").max = songDuration;
       document.getElementById("timeTotal").textContent = formatTime(songDuration);
 
-      setStatus("Calculant mapa de polsos (Programació Dinàmica)...");
+      setStatus("Analitzant tempo i harmonia...");
       await new Promise(function(r) { setTimeout(r, 30); });
 
       var onlyStems = stemsData.filter(function(s) { return !s.isOriginal; });
@@ -1227,7 +1181,6 @@
 
       document.getElementById("bpmVal").textContent = baseBpm;
       document.getElementById("bpmBadge").textContent = baseBpm + " BPM";
-      document.getElementById("songSubHeader").textContent = onlyStems.length + " pistes separades";
 
       chordTimeline = detectChordsFromBuffers(analysisSources);
 
@@ -1377,7 +1330,6 @@
     btn.classList.toggle("active-state", countInEnabled);
   }
 
-  // Re-ancora el Cop 1 i la fase de la graella al segon exacte actual
   function alignBeatOneHere() {
     if (beatTimestamps.length === 0) return;
     var pos = getCurrentPosition();
@@ -1385,14 +1337,12 @@
     var refIdx = idx >= 0 ? idx : 0;
     var shift = pos - beatTimestamps[refIdx];
 
-    // Desplaça tots els polsos perquè el pols actual caigui exactament ara
     var shifted = [];
     for (var i = 0; i < beatTimestamps.length; i++) {
       var t = beatTimestamps[i] + shift;
       if (t >= 0) shifted.push(t);
     }
 
-    // Reordena el comptador perquè aquest pols sigui l'índex múltiple de 4 (Cop 1)
     var newIdx = 0;
     for (var j = 0; j < shifted.length; j++) {
       if (Math.abs(shifted[j] - pos) < 0.05) {
@@ -1594,7 +1544,6 @@
   function getInstantBpmAtTime(sec) {
     var idx = findBeatIndexAtTime(sec);
     if (idx < 0 || beatTimestamps.length < 5) return baseBpm;
-    // Mitjana mòbil de 4 polsos per mostrar un BPM estable i real
     var i0 = Math.max(0, idx - 2);
     var i1 = Math.min(beatTimestamps.length - 1, i0 + 4);
     var span = i1 - i0;
@@ -1650,7 +1599,6 @@
     return m + ":" + (s < 10 ? "0" : "") + s;
   }
 
-  // Motor de Beat-Tracking per Programació Dinàmica amb Filtre Passabaix (Ellis DP)
   function analyzeDPBeatGrid(sources) {
     var drumStem = sources.find(function(b) { return b.isDrum; }) || sources[0];
     var buffer = drumStem.buffer;
@@ -1658,12 +1606,10 @@
     var sr = buffer.sampleRate;
     var totalLen = raw.length;
 
-    // 1. Filtre passabaix IIR a ~180 Hz per eliminar plats/charles i aïllar bombo + caixa
     var dtSample = 1 / sr;
     var rc = 1 / (2 * Math.PI * 180);
     var alpha = dtSample / (rc + dtSample);
 
-    // Resolució de 10 ms (100 Hz) ideal per a Programació Dinàmica global
     var frameSec = 0.01;
     var hop = Math.floor(sr * frameSec);
     var numFrames = Math.floor(totalLen / hop);
@@ -1681,7 +1627,6 @@
       energy[i] = Math.sqrt(sumSq / Math.max(1, end - start));
     }
 
-    // 2. Corba d'atacs (Onset Strength Envelope) normalitzada
     var onset = new Float32Array(numFrames);
     var maxOnset = 0;
     for (var i = 1; i < numFrames; i++) {
@@ -1693,7 +1638,6 @@
       for (var i = 0; i < numFrames; i++) onset[i] /= maxOnset;
     }
 
-    // 3. Estimació del tempo global predominant amb autocorrelació ponderada
     var bestBpm = 120;
     var bestScore = -1;
     var maxCorrFrame = Math.min(numFrames, Math.floor(90 / frameSec));
@@ -1703,7 +1647,6 @@
       for (var k = 0; k < maxCorrFrame - lag; k++) {
         corr += onset[k] * onset[k + lag];
       }
-      // Preferència suau cap a tempos musicals centrals (~115 BPM) per evitar doblar/dividir
       var tempoPrior = Math.exp(-0.5 * Math.pow(Math.log2(bpm / 115) / 0.45, 2));
       var weighted = corr * tempoPrior;
       if (weighted > bestScore) {
@@ -1712,11 +1655,10 @@
       }
     }
 
-    // 4. Programació Dinàmica Global (troba el camí de polsos més estable de tota la cançó)
-    var period = Math.round((60 / bestBpm) / frameSec); // trames per pols
+    var period = Math.round((60 / bestBpm) / frameSec);
     var minLag = Math.max(25, Math.round(period * 0.62));
     var maxLag = Math.min(180, Math.round(period * 1.45));
-    var tightness = 6.5; // Penalització forta contra canvis bruscos en parts repetitives
+    var tightness = 6.5;
 
     var cumScore = new Float32Array(numFrames);
     var backLink = new Int32Array(numFrames);
@@ -1750,7 +1692,6 @@
       }
     }
 
-    // 5. Reconstrucció cap enrere des del millor pols final
     var bestEndIdx = numFrames - 1;
     var bestEndScore = -1e18;
     var tailStart = Math.max(0, numFrames - maxLag * 2);
@@ -1769,7 +1710,6 @@
     }
     beatFrames.reverse();
 
-    // 6. Detecció del primer pols real amb música (descartant silencis inicials i anacrusis febles)
     var peakEnergy = 0;
     for (var i = 0; i < numFrames; i++) {
       if (energy[i] > peakEnergy) peakEnergy = energy[i];
@@ -1778,7 +1718,6 @@
     var startBeatIdx = 0;
     for (var b = 0; b < beatFrames.length; b++) {
       var f = beatFrames[b];
-      // Comprova energia local al voltant d'aquest pols
       var localMax = 0;
       for (var w = Math.max(0, f - 4); w <= Math.min(numFrames - 1, f + 4); w++) {
         if (energy[w] > localMax) localMax = energy[w];
