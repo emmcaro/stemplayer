@@ -254,7 +254,6 @@
     }
     .play-violet-btn:disabled { opacity: 0.35; box-shadow: none; cursor: not-allowed; }
 
-    /* Píndoles de Velocitat i Tonalitat adaptades a 390px de l'iPhone 16e */
     .dual-pills {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -317,7 +316,6 @@
     }
     .step-btn:active { background: var(--violet); border-color: var(--violet); }
 
-    /* Mesclador ajustat per no sortir mai per la dreta */
     .section-header {
       display: flex;
       justify-content: space-between;
@@ -414,7 +412,6 @@
       box-shadow: 0 0 8px var(--violet-glow);
     }
 
-    /* Acords i Tempo BPM compactes per 390px */
     .chords-bpm-grid {
       display: grid;
       grid-template-columns: 1.25fr 1fr;
@@ -456,14 +453,17 @@
       gap: 6px;
     }
     .dot {
-      width: 6px;
-      height: 6px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
       background: var(--border);
       transition: 0.06s;
     }
-    .dot.active { background: var(--cyan); transform: scale(1.25); }
-    .dot.accent { background: #a78bfa; transform: scale(1.4); box-shadow: 0 0 8px var(--violet); }
+    .dot.active {
+      background: var(--cyan);
+      transform: scale(1.3);
+      box-shadow: 0 0 6px rgba(56, 189, 248, 0.6);
+    }
 
     .bpm-box {
       background: var(--surface);
@@ -543,7 +543,6 @@
       margin-top: 8px;
     }
 
-    /* Barra inferior respectant l'àrea segura de Safari / Home Indicator de l'iPhone 16e */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -696,7 +695,7 @@
       </div>
 
       <div class="bpm-box">
-        <div style="font-size:0.72rem;color:var(--muted);font-weight:600">Tempo BPM</div>
+        <div style="font-size:0.72rem;color:var(--muted);font-weight:600">Tempo Dinàmic</div>
         <div id="bpmVal" class="bpm-big">120</div>
         <div class="bpm-btns">
           <button type="button" class="step-btn" onclick="changeBpm(-1)">-</button>
@@ -769,8 +768,10 @@
   var playStartTime = 0;
   var currentPitch = 0;
   var currentTempo = 1.0;
+
+  // Mapa dinàmic de polsos de tota la cançó (Opció A)
   var baseBpm = 120;
-  var firstBeatOffset = 0;
+  var beatTimestamps = [];
   var loopA = null;
   var loopB = null;
   var chordTimeline = [];
@@ -1200,15 +1201,16 @@
       document.getElementById("seekBar").max = songDuration;
       document.getElementById("timeTotal").textContent = formatTime(songDuration);
 
-      setStatus("Analitzant tempo i harmonia...");
+      setStatus("Construint mapa dinàmic de polsos...");
       await new Promise(function(r) { setTimeout(r, 30); });
 
       var onlyStems = stemsData.filter(function(s) { return !s.isOriginal; });
       var analysisSources = onlyStems.length > 0 ? onlyStems : stemsData;
 
-      var tempoInfo = detectBpmFromBuffers(analysisSources);
-      baseBpm = tempoInfo.bpm;
-      firstBeatOffset = tempoInfo.offset;
+      var beatMap = analyzeDynamicBeatGrid(analysisSources);
+      baseBpm = beatMap.initialBpm;
+      beatTimestamps = beatMap.beats;
+
       document.getElementById("bpmVal").textContent = baseBpm;
       document.getElementById("bpmBadge").textContent = baseBpm + " BPM";
       document.getElementById("songSubHeader").textContent = onlyStems.length + " pistes separades";
@@ -1257,7 +1259,7 @@
 
     savedOffset = offsetSec;
     playStartTime = now;
-    lastPlayedBeatIndex = -1;
+    lastPlayedBeatIndex = findBeatIndexAtTime(offsetSec) - 1;
     isPlaying = true;
     setPlayIcon(true);
     updateLoopUI();
@@ -1295,13 +1297,14 @@
     }
   }
 
-  function playClick(isAccent) {
+  // Tots els cops de metrònom sonen exactament iguals (sense temps fort ni febles)
+  function playClick() {
     if (!audioCtx) return;
     var osc = audioCtx.createOscillator();
     var gain = audioCtx.createGain();
     osc.type = "triangle";
-    osc.frequency.setValueAtTime(isAccent ? 1050 : 750, audioCtx.currentTime);
-    gain.gain.setValueAtTime(metroVolume * 0.6, audioCtx.currentTime);
+    osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+    gain.gain.setValueAtTime(metroVolume * 0.65, audioCtx.currentTime);
     gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
     osc.connect(gain);
     gain.connect(audioCtx.destination);
@@ -1309,11 +1312,12 @@
     osc.stop(audioCtx.currentTime + 0.055);
   }
 
+  // Els 4 indicadors visuals s'il·luminen exactament iguals
   function highlightBeatDot(beatInBar) {
     for (var i = 0; i < 4; i++) {
       var dot = document.getElementById("dot-" + i);
-      dot.classList.remove("active", "accent");
-      if (i === beatInBar) dot.classList.add(i === 0 ? "accent" : "active");
+      dot.classList.remove("active");
+      if (i === beatInBar) dot.classList.add("active");
     }
   }
 
@@ -1403,14 +1407,15 @@
   function runCountInAndPlay() {
     isCountingIn = true;
     setPlayIcon(true);
-    var effectiveBpm = baseBpm * currentTempo;
+    var localBpm = getInstantBpmAtTime(savedOffset);
+    var effectiveBpm = localBpm * currentTempo;
     var beatMs = (60 / effectiveBpm) * 1000;
 
     for (var i = 0; i < 4; i++) {
       (function(idx) {
         setTimeout(function() {
           if (!isCountingIn) return;
-          playClick(idx === 0);
+          playClick();
           highlightBeatDot(idx);
           document.getElementById("chordCurrent").textContent = idx + 1;
         }, idx * beatMs);
@@ -1440,7 +1445,7 @@
     stopNativeSources();
     isPlaying = false;
     savedOffset = loopA !== null ? loopA : 0;
-    lastPlayedBeatIndex = -1;
+    lastPlayedBeatIndex = findBeatIndexAtTime(savedOffset) - 1;
     setPlayIcon(false);
     document.getElementById("seekBar").value = savedOffset;
     document.getElementById("timeCurrent").textContent = formatTime(savedOffset);
@@ -1476,8 +1481,18 @@
     if (audioCtx) applyLiveRateAndPitch();
   }
 
+  // Escala tot el mapa dinàmic proporcionalment si l'usuari ajusta manualment els BPM
   function changeBpm(delta) {
+    var oldBpm = baseBpm;
     baseBpm = Math.max(40, Math.min(240, baseBpm + delta));
+    if (beatTimestamps.length > 1 && oldBpm > 0) {
+      var factor = oldBpm / baseBpm;
+      var origin = beatTimestamps[0];
+      for (var i = 1; i < beatTimestamps.length; i++) {
+        beatTimestamps[i] = origin + (beatTimestamps[i] - origin) * factor;
+      }
+      lastPlayedBeatIndex = findBeatIndexAtTime(getCurrentPosition()) - 1;
+    }
     document.getElementById("bpmVal").textContent = baseBpm;
     document.getElementById("bpmBadge").textContent = baseBpm + " BPM";
   }
@@ -1490,9 +1505,8 @@
       var intervals = [];
       for (var i = 1; i < tapTimes.length; i++) intervals.push(tapTimes[i] - tapTimes[i - 1]);
       var avgMs = intervals.reduce(function(a, b) { return a + b; }, 0) / intervals.length;
-      baseBpm = Math.round(60000 / avgMs);
-      document.getElementById("bpmVal").textContent = baseBpm;
-      document.getElementById("bpmBadge").textContent = baseBpm + " BPM";
+      var newBpm = Math.round(60000 / avgMs);
+      changeBpm(newBpm - baseBpm);
     }
   }
 
@@ -1520,6 +1534,29 @@
     return savedOffset + elapsed;
   }
 
+  // Cerca binària ràpida sobre el mapa dinàmic de polsos de tota la cançó
+  function findBeatIndexAtTime(sec) {
+    if (beatTimestamps.length === 0) return -1;
+    if (sec < beatTimestamps[0]) return -1;
+    var lo = 0, hi = beatTimestamps.length - 1;
+    while (lo <= hi) {
+      var mid = (lo + hi) >> 1;
+      if (beatTimestamps[mid] <= sec) lo = mid + 1;
+      else hi = mid - 1;
+    }
+    return hi;
+  }
+
+  function getInstantBpmAtTime(sec) {
+    var idx = findBeatIndexAtTime(sec);
+    if (idx < 0 || beatTimestamps.length < 2) return baseBpm;
+    var i0 = Math.max(0, idx - 1);
+    var i1 = Math.min(beatTimestamps.length - 1, i0 + 1);
+    var dt = beatTimestamps[i1] - beatTimestamps[i0];
+    if (dt <= 0.15 || dt >= 2.0) return baseBpm;
+    return Math.round(60 / dt);
+  }
+
   function updateLoopUI() {
     if (!isPlaying) return;
     var pos = getCurrentPosition();
@@ -1534,18 +1571,18 @@
       return;
     }
 
-    if (pos >= firstBeatOffset) {
-      var beatDuration = 60 / baseBpm;
-      var adjustedPos = pos - firstBeatOffset;
-      var currentBeatIdx = Math.floor(adjustedPos / beatDuration);
+    var currentBeatIdx = findBeatIndexAtTime(pos);
+    if (currentBeatIdx >= 0 && currentBeatIdx !== lastPlayedBeatIndex) {
+      lastPlayedBeatIndex = currentBeatIdx;
+      var beatInBar = currentBeatIdx % 4;
+      highlightBeatDot(beatInBar);
+      if (metroEnabled) playClick();
 
-      if (currentBeatIdx !== lastPlayedBeatIndex) {
-        lastPlayedBeatIndex = currentBeatIdx;
-        var beatInBar = currentBeatIdx % 4;
-        highlightBeatDot(beatInBar);
-        if (metroEnabled) playClick(beatInBar === 0);
-      }
-    } else {
+      // Mostra el tempo real instantani que segueix la bateria en aquell compàs
+      var instantBpm = getInstantBpmAtTime(pos);
+      document.getElementById("bpmVal").textContent = instantBpm;
+      document.getElementById("bpmBadge").textContent = instantBpm + " BPM";
+    } else if (currentBeatIdx < 0) {
       highlightBeatDot(-1);
     }
 
@@ -1567,45 +1604,60 @@
     return m + ":" + (s < 10 ? "0" : "") + s;
   }
 
-  function detectBpmFromBuffers(sources) {
+  // Analitzador de Beat-Tracking Dinàmic de principi a fi (Opció A)
+  function analyzeDynamicBeatGrid(sources) {
     var drumStem = sources.find(function(b) { return b.isDrum; }) || sources[0];
     var buffer = drumStem.buffer;
     var data = buffer.getChannelData(0);
     var sr = buffer.sampleRate;
+    var totalLen = data.length;
 
-    var maxSamples = Math.min(data.length, sr * 50);
-    var hop = Math.floor(sr * 0.005);
-    var env = [];
-    for (var i = 0; i < maxSamples; i += hop) {
-      var sum = 0;
-      for (var j = 0; j < hop && i + j < maxSamples; j++) {
-        var v = Math.abs(data[i + j]);
-        if (v > sum) sum = v;
-      }
-      env.push(sum);
-    }
+    // Resolució temporal de 5 ms (200 trames per segon) per a tota la cançó
+    var frameSec = 0.005;
+    var hop = Math.floor(sr * frameSec);
+    var numFrames = Math.floor(totalLen / hop);
+    var env = new Float32Array(numFrames);
 
     var globalPeak = 0;
-    for (var p = 0; p < env.length; p++) {
-      if (env[p] > globalPeak) globalPeak = env[p];
+    for (var i = 0; i < numFrames; i++) {
+      var start = i * hop;
+      var end = Math.min(totalLen, start + hop);
+      var peak = 0;
+      for (var j = start; j < end; j++) {
+        var v = Math.abs(data[j]);
+        if (v > peak) peak = v;
+      }
+      env[i] = peak;
+      if (peak > globalPeak) globalPeak = peak;
     }
-    var soundThreshold = globalPeak * 0.15;
+
+    // Trobar el primer cop real de la bateria/música
+    var soundThreshold = globalPeak * 0.14;
     var firstSoundFrame = 0;
-    for (var f = 0; f < env.length; f++) {
+    for (var f = 0; f < numFrames; f++) {
       if (env[f] >= soundThreshold) {
         firstSoundFrame = f;
         break;
       }
     }
-    var exactFirstSoundSec = firstSoundFrame * 0.005;
 
-    var onset = env.map(function(v, i) { return i > 0 ? Math.max(0, v - env[i - 1]) : 0; });
+    // Funció d'atacs (onset strength) en tota la durada
+    var onset = new Float32Array(numFrames);
+    var maxOnset = 0;
+    for (var i = 1; i < numFrames; i++) {
+      var diff = env[i] - env[i - 1];
+      onset[i] = diff > 0 ? diff : 0;
+      if (onset[i] > maxOnset) maxOnset = onset[i];
+    }
 
-    var bestBpm = 120, bestCorr = -1;
-    for (var bpm = 70; bpm <= 165; bpm++) {
-      var lag = Math.round((60 / bpm) / 0.005);
+    // Estimació del tempo inicial sobre els primers 35 segons amb so
+    var initWindowFrames = Math.min(numFrames, firstSoundFrame + Math.floor(35 / frameSec));
+    var bestBpm = 120;
+    var bestCorr = -1;
+    for (var bpm = 68; bpm <= 168; bpm++) {
+      var lag = Math.round((60 / bpm) / frameSec);
       var corr = 0;
-      for (var k = firstSoundFrame; k < onset.length - lag; k++) {
+      for (var k = firstSoundFrame; k < initWindowFrames - lag; k++) {
         corr += onset[k] * onset[k + lag];
       }
       if (corr > bestCorr) {
@@ -1614,7 +1666,50 @@
       }
     }
 
-    return { bpm: bestBpm, offset: exactFirstSoundSec };
+    // Seguiment dinàmic pols a pols al llarg de tota la cançó
+    var beats = [];
+    var currentFrame = firstSoundFrame;
+    var expectedPeriod = (60 / bestBpm) / frameSec; // en trames de 5 ms
+    var minPeriod = (60 / 185) / frameSec;
+    var maxPeriod = (60 / 55) / frameSec;
+    var minBeatOnset = maxOnset * 0.06;
+
+    beats.push(currentFrame * frameSec);
+
+    while (currentFrame + expectedPeriod < numFrames) {
+      var predicted = currentFrame + expectedPeriod;
+      // Finestra de tolerància de +/- 18% del període actual per seguir acceleracions i frenades naturals
+      var searchRadius = Math.max(6, Math.round(expectedPeriod * 0.18));
+      var winStart = Math.max(currentFrame + Math.round(expectedPeriod * 0.65), Math.round(predicted - searchRadius));
+      var winEnd = Math.min(numFrames - 1, Math.round(predicted + searchRadius));
+
+      var bestFrame = Math.round(predicted);
+      var bestScore = -1;
+
+      for (var cand = winStart; cand <= winEnd; cand++) {
+        if (onset[cand] < minBeatOnset) continue;
+        // Penalització suau per distància respecte al pols esperat (evita salts a contratemps)
+        var distRatio = (cand - predicted) / searchRadius;
+        var gaussianWeight = Math.exp(-1.5 * distRatio * distRatio);
+        var score = onset[cand] * gaussianWeight;
+        if (score > bestScore) {
+          bestScore = score;
+          bestFrame = cand;
+        }
+      }
+
+      var actualStep = bestFrame - currentFrame;
+      // Si hi ha hagut un cop real de bateria, actualitzem el període local amb inèrcia suau
+      if (bestScore > 0) {
+        var clampedStep = Math.max(minPeriod, Math.min(maxPeriod, actualStep));
+        expectedPeriod = expectedPeriod * 0.72 + clampedStep * 0.28;
+      }
+
+      currentFrame = bestFrame;
+      beats.push(currentFrame * frameSec);
+    }
+
+    return { initialBpm: bestBpm, beats: beats };
   }
 
   function detectChordsFromBuffers(sources) {
