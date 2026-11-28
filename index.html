@@ -559,7 +559,7 @@
     </button>
   </div>
 
-  <div id="configCard" class="config-panel">
+  <div id="configCard" class="config-panel" style="display:none">
     <div style="font-size:0.78rem;color:var(--muted);font-weight:600">URL del servei Google Apps Script</div>
     <div class="config-row">
       <input id="scriptUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
@@ -688,7 +688,7 @@
 
       <div id="folderList" class="folder-list">
         <div style="color:var(--muted);font-size:0.84rem;padding:12px 4px">
-          Connecta l'URL de Google Apps Script per navegar per les carpetes.
+          Connectant amb Google Drive...
         </div>
       </div>
       <div id="statusText" class="status-msg"></div>
@@ -709,6 +709,9 @@
   </div>
 
 <script>
+  // POSA AQUÍ LA TEVA URL DE GOOGLE APPS SCRIPT ENTRE LES COMETES:
+  var DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/EL_TEU_CODI_LLARG/exec";
+
   window.onerror = function(msg) {
     var st = document.getElementById("statusText");
     if (st) st.textContent = "Error: " + msg;
@@ -755,8 +758,6 @@
     "Claqueta": '<svg class="stem-icon" style="color:#a78bfa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 20 12 4 18 20 6 20"/><line x1="12" y1="15" x2="19" y2="7"/></svg>'
   };
 
-  // Processador WSOLA independent per pista amb finestra llarga (4096 mostres = ~92 ms)
-  // i interpolació cúbica (Hermite) + alineació de fase optimitzada per a subgreus (Baix)
   var WORKLET_CODE = `
     class BassSafeWsolaProcessor extends AudioWorkletProcessor {
       static get parameterDescriptors() {
@@ -770,7 +771,6 @@
         this.ringR = new Float32Array(this.bufSize);
         this.writeIdx = 0;
 
-        // Finestra de 4096 mostres (~93 ms a 44.1kHz): encabeix >4 cicles complets de Mi greu (41 Hz)
         this.winSize = 4096;
         this.halfWin = 2048;
         this.hann = new Float32Array(this.winSize);
@@ -785,7 +785,6 @@
         this.wasBypass = true;
       }
 
-      // Interpolació cúbica de 4 punts: evita l'aliasing i l'aspror metàl·lica en canviar de to
       readCubic(ring, pos) {
         const p = ((pos % this.bufSize) + this.bufSize) % this.bufSize;
         const i1 = p | 0;
@@ -807,11 +806,10 @@
         return ((c3 * f + c2) * f + c1) * f + c0;
       }
 
-      // Cerca d'alineació de fase sobre un rang de 1100 mostres (~25ms = 1 període sencer del Mi greu del baix)
       findBestPhaseOffset(targetRead, refRead, ratio) {
         let bestOffset = 0;
         let bestScore = -1e18;
-        const searchRange = 560; // +/- 560 mostres = 1120 mostres (~25.4 ms, cobreix fins a 39 Hz)
+        const searchRange = 560;
         const step = 6;
         const corrLen = 512;
 
@@ -824,7 +822,6 @@
             cross += sNew * sRef;
             normNew += sNew * sNew;
           }
-          // Correlació normalitzada perquè no triï zones silencioses ni pics artificials
           const score = cross / (Math.sqrt(normNew) + 1e-6);
           if (score > bestScore) {
             bestScore = score;
@@ -846,7 +843,6 @@
         const ratio = parameters.pitchRatio[0];
         const len = inL.length;
 
-        // Bypass pur bit-a-bit quan no hi ha alteració
         if (Math.abs(ratio - 1.0) < 0.002) {
           for (let i = 0; i < len; i++) {
             this.ringL[this.writeIdx] = inL[i];
@@ -920,13 +916,15 @@
   }
 
   window.addEventListener("DOMContentLoaded", function() {
-    var saved = localStorage.getItem("stemstudio_url");
-    if (saved) {
+    var saved = localStorage.getItem("stemstudio_url") || DEFAULT_SCRIPT_URL;
+    if (saved && saved.indexOf("EL_TEU_CODI_LLARG") === -1) {
+      localStorage.setItem("stemstudio_url", saved);
       document.getElementById("scriptUrlInput").value = saved;
       document.getElementById("configCard").style.display = "none";
       switchTab("browser");
       browseFolder("root");
     } else {
+      document.getElementById("configCard").style.display = "block";
       switchTab("browser");
     }
   });
@@ -974,8 +972,8 @@
   }
 
   async function browseFolder(folderId, isGoingBack) {
-    var url = localStorage.getItem("stemstudio_url");
-    if (!url) {
+    var url = localStorage.getItem("stemstudio_url") || DEFAULT_SCRIPT_URL;
+    if (!url || url.indexOf("EL_TEU_CODI_LLARG") !== -1) {
       setStatus("Falta l'URL de Google Drive.");
       document.getElementById("configCard").style.display = "block";
       return;
@@ -1103,7 +1101,7 @@
     });
     stemsData = [];
 
-    var url = localStorage.getItem("stemstudio_url");
+    var url = localStorage.getItem("stemstudio_url") || DEFAULT_SCRIPT_URL;
     var completed = 0;
     var total = currentFolderStems.length;
     setStatus("Descarregant pistes (0/" + total + ")...");
@@ -1129,7 +1127,6 @@
         gainNode.gain.value = info.isOriginal ? 0 : 1.0;
         var wNode = null;
 
-        // Cada pista té el seu propi processador WSOLA independent per evitar intermodulació entre baix, veus i bateria
         if (workletReady) {
           wNode = new AudioWorkletNode(audioCtx, "bass-safe-wsola", {
             numberOfInputs: 1,
@@ -1194,8 +1191,6 @@
     }
   }
 
-  // Per a les pistes harmòniques: pitchRatio = 2^(semitons/12) / tempo
-  // Per a la bateria: pitchRatio = 1.0 / tempo (manté el timbre intacte encara que canviïs la tonalitat)
   function getStemWorkletRatio(isDrum) {
     if (isDrum) {
       return 1.0 / currentTempo;
