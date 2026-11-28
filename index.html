@@ -39,7 +39,6 @@
       user-select: none;
     }
 
-    /* Capçalera superior neta */
     .top-header {
       display: flex;
       align-items: center;
@@ -89,7 +88,6 @@
     .view-section { display: none; }
     .view-section.active { display: block; }
 
-    /* Configuració URL */
     .config-panel {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -118,7 +116,6 @@
       cursor: pointer;
     }
 
-    /* Targetes estil PlayLearn */
     .card {
       background: rgba(20, 22, 38, 0.92);
       border: 1px solid var(--border);
@@ -128,7 +125,6 @@
       backdrop-filter: blur(10px);
     }
 
-    /* Targeta Reproductor Superior (sense foto ni ona) */
     .player-top-info {
       display: flex;
       justify-content: space-between;
@@ -173,7 +169,6 @@
     }
     .time-txt.right { text-align: right; }
 
-    /* Botons de transport centrats amb cercle violeta */
     .transport-controls {
       display: flex;
       align-items: center;
@@ -237,7 +232,6 @@
     }
     .play-violet-btn:disabled { opacity: 0.35; box-shadow: none; cursor: not-allowed; }
 
-    /* Dues píndoles de Velocitat i Tonalitat (estil Speed / Pitch de la captura) */
     .dual-pills {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -299,7 +293,6 @@
     }
     .step-btn:active { background: var(--violet); border-color: var(--violet); }
 
-    /* Mesclador Protagonista */
     .section-header {
       display: flex;
       justify-content: space-between;
@@ -369,7 +362,6 @@
       color: var(--mute);
     }
 
-    /* Sliders violeta-blau */
     input[type="range"] {
       -webkit-appearance: none;
       appearance: none;
@@ -396,7 +388,6 @@
       box-shadow: 0 0 8px var(--violet-glow);
     }
 
-    /* Targeta d'Acords + BPM */
     .chords-bpm-grid {
       display: grid;
       grid-template-columns: 1.3fr 1fr;
@@ -467,7 +458,6 @@
       justify-content: center;
     }
 
-    /* Vista Biblioteca */
     .browser-bar {
       display: flex;
       align-items: center;
@@ -520,7 +510,6 @@
       margin-top: 8px;
     }
 
-    /* Barra de navegació inferior de 2 pestanyes (estil barra inferior de la captura) */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -560,7 +549,6 @@
 </head>
 <body>
 
-  <!-- Capçalera superior -->
   <div class="top-header">
     <div class="brand-wrap">
       <div class="brand-logo">S</div>
@@ -571,7 +559,6 @@
     </button>
   </div>
 
-  <!-- Configuració URL -->
   <div id="configCard" class="config-panel">
     <div style="font-size:0.78rem;color:var(--muted);font-weight:600">URL del servei Google Apps Script</div>
     <div class="config-row">
@@ -583,7 +570,6 @@
   <!-- PÀGINA 1: CONSOLA -->
   <div id="view-console" class="view-section active">
 
-    <!-- Targeta Reproductor (sense foto ni ona sonora) -->
     <div class="card">
       <div class="player-top-info">
         <div style="min-width:0">
@@ -600,31 +586,26 @@
       </div>
 
       <div class="transport-controls">
-        <!-- Bucle A-B -->
         <div class="loop-group">
           <button type="button" id="btnLoopA" class="loop-chip" onclick="setLoopPoint('A')" disabled>A</button>
           <button type="button" id="btnLoopB" class="loop-chip" onclick="setLoopPoint('B')" disabled>B</button>
           <button type="button" id="btnLoopClear" class="loop-chip" onclick="clearLoop()" disabled>×</button>
         </div>
 
-        <!-- Aturar -->
         <button type="button" id="btnStop" class="icon-action-btn" onclick="stopPlayback()" disabled aria-label="Aturar">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
         </button>
 
-        <!-- Play / Pausa central violeta -->
         <button type="button" id="btnPlay" class="play-violet-btn" onclick="togglePlay()" disabled aria-label="Reproduir">
           <svg id="playIconSvg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
         </button>
 
-        <!-- Pre-compte 1-2-3-4 -->
         <button type="button" id="btnCountIn" class="icon-action-btn" onclick="toggleCountIn()" style="width:auto;padding:0 10px;border-radius:10px">
           1-2-3-4
         </button>
       </div>
     </div>
 
-    <!-- Dues píndoles de Velocitat i Tonalitat (estil Speed / Pitch de la imatge) -->
     <div class="dual-pills">
       <div class="param-pill">
         <div class="param-left">
@@ -651,7 +632,6 @@
       </div>
     </div>
 
-    <!-- Mesclador protagonista -->
     <div class="card">
       <div class="section-header">
         <span class="section-title">Mesclador</span>
@@ -664,7 +644,6 @@
       </div>
     </div>
 
-    <!-- Acords i Tempo BPM -->
     <div class="chords-bpm-grid">
       <div class="chord-box">
         <div style="font-size:0.74rem;color:var(--muted);font-weight:600">Acords</div>
@@ -716,7 +695,6 @@
     </div>
   </div>
 
-  <!-- Barra de navegació inferior de 2 pestanyes -->
   <div class="bottom-nav">
     <div class="bottom-nav-inner">
       <button type="button" id="tab-console" class="nav-tab active" onclick="switchTab('console')">
@@ -738,7 +716,6 @@
 
   var audioCtx = null;
   var workletReady = false;
-  var pitchWorkletNode = null;
   var stemsData = [];
 
   var folderHistory = [];
@@ -778,9 +755,10 @@
     "Claqueta": '<svg class="stem-icon" style="color:#a78bfa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 20 12 4 18 20 6 20"/><line x1="12" y1="15" x2="19" y2="7"/></svg>'
   };
 
-  // Processador WSOLA amb correlació de fase i baixa latència (finestra 2048)
+  // Processador WSOLA independent per pista amb finestra llarga (4096 mostres = ~92 ms)
+  // i interpolació cúbica (Hermite) + alineació de fase optimitzada per a subgreus (Baix)
   var WORKLET_CODE = `
-    class WsolaPitchShifter extends AudioWorkletProcessor {
+    class BassSafeWsolaProcessor extends AudioWorkletProcessor {
       static get parameterDescriptors() {
         return [{ name: 'pitchRatio', defaultValue: 1.0, minValue: 0.25, maxValue: 4.0 }];
       }
@@ -792,8 +770,9 @@
         this.ringR = new Float32Array(this.bufSize);
         this.writeIdx = 0;
 
-        this.winSize = 2048;
-        this.halfWin = 1024;
+        // Finestra de 4096 mostres (~93 ms a 44.1kHz): encabeix >4 cicles complets de Mi greu (41 Hz)
+        this.winSize = 4096;
+        this.halfWin = 2048;
         this.hann = new Float32Array(this.winSize);
         for (let i = 0; i < this.winSize; i++) {
           this.hann[i] = 0.5 * (1 - Math.cos((2 * Math.PI * i) / this.winSize));
@@ -806,30 +785,49 @@
         this.wasBypass = true;
       }
 
-      readInterp(ring, pos) {
+      // Interpolació cúbica de 4 punts: evita l'aliasing i l'aspror metàl·lica en canviar de to
+      readCubic(ring, pos) {
         const p = ((pos % this.bufSize) + this.bufSize) % this.bufSize;
-        const i0 = p | 0;
-        const i1 = (i0 + 1) & this.mask;
-        const frac = p - i0;
-        return ring[i0] + (ring[i1] - ring[i0]) * frac;
+        const i1 = p | 0;
+        const f = p - i1;
+        const i0 = (i1 - 1 + this.bufSize) & this.mask;
+        const i2 = (i1 + 1) & this.mask;
+        const i3 = (i1 + 2) & this.mask;
+
+        const y0 = ring[i0];
+        const y1 = ring[i1];
+        const y2 = ring[i2];
+        const y3 = ring[i3];
+
+        const c0 = y1;
+        const c1 = 0.5 * (y2 - y0);
+        const c2 = y0 - 2.5 * y1 + 2.0 * y2 - 0.5 * y3;
+        const c3 = 0.5 * (y3 - y0) + 1.5 * (y1 - y2);
+
+        return ((c3 * f + c2) * f + c1) * f + c0;
       }
 
+      // Cerca d'alineació de fase sobre un rang de 1100 mostres (~25ms = 1 període sencer del Mi greu del baix)
       findBestPhaseOffset(targetRead, refRead, ratio) {
         let bestOffset = 0;
-        let bestCorr = -1e18;
-        const searchRange = 256;
-        const step = 4;
-        const corrLen = 192;
+        let bestScore = -1e18;
+        const searchRange = 560; // +/- 560 mostres = 1120 mostres (~25.4 ms, cobreix fins a 39 Hz)
+        const step = 6;
+        const corrLen = 512;
 
         for (let delta = -searchRange; delta <= searchRange; delta += step) {
-          let corr = 0;
-          for (let k = 0; k < corrLen; k += 4) {
-            const sNew = this.readInterp(this.ringL, targetRead + delta + k * ratio);
-            const sRef = this.readInterp(this.ringL, refRead + k * ratio);
-            corr += sNew * sRef;
+          let cross = 0;
+          let normNew = 0;
+          for (let k = 0; k < corrLen; k += 8) {
+            const sNew = this.ringL[((targetRead + delta + k * ratio) | 0) & this.mask];
+            const sRef = this.ringL[((refRead + k * ratio) | 0) & this.mask];
+            cross += sNew * sRef;
+            normNew += sNew * sNew;
           }
-          if (corr > bestCorr) {
-            bestCorr = corr;
+          // Correlació normalitzada perquè no triï zones silencioses ni pics artificials
+          const score = cross / (Math.sqrt(normNew) + 1e-6);
+          if (score > bestScore) {
+            bestScore = score;
             bestOffset = delta;
           }
         }
@@ -848,6 +846,7 @@
         const ratio = parameters.pitchRatio[0];
         const len = inL.length;
 
+        // Bypass pur bit-a-bit quan no hi ha alteració
         if (Math.abs(ratio - 1.0) < 0.002) {
           for (let i = 0; i < len; i++) {
             this.ringL[this.writeIdx] = inL[i];
@@ -861,8 +860,8 @@
         }
 
         const baseDelay = ratio > 1.0
-          ? Math.ceil(this.winSize * (ratio - 1.0)) + 1024
-          : 1024;
+          ? Math.ceil(this.winSize * (ratio - 1.0)) + 2048
+          : 2048;
 
         if (this.wasBypass) {
           this.phaseA = 0;
@@ -893,10 +892,10 @@
           const wA = this.hann[this.phaseA];
           const wB = this.hann[this.phaseB];
 
-          const sAL = this.readInterp(this.ringL, this.readA);
-          const sAR = this.readInterp(this.ringR, this.readA);
-          const sBL = this.readInterp(this.ringL, this.readB);
-          const sBR = this.readInterp(this.ringR, this.readB);
+          const sAL = this.readCubic(this.ringL, this.readA);
+          const sAR = this.readCubic(this.ringR, this.readA);
+          const sBL = this.readCubic(this.ringL, this.readB);
+          const sBR = this.readCubic(this.ringR, this.readB);
 
           outL[i] = sAL * wA + sBL * wB;
           outR[i] = sAR * wA + sBR * wB;
@@ -910,7 +909,7 @@
         return true;
       }
     }
-    registerProcessor('wsola-pitch-shifter', WsolaPitchShifter);
+    registerProcessor('bass-safe-wsola', BassSafeWsolaProcessor);
   `;
 
   function switchTab(tabName) {
@@ -945,12 +944,6 @@
         var blob = new Blob([WORKLET_CODE], { type: "application/javascript" });
         var workletUrl = URL.createObjectURL(blob);
         await audioCtx.audioWorklet.addModule(workletUrl);
-        pitchWorkletNode = new AudioWorkletNode(audioCtx, "wsola-pitch-shifter", {
-          numberOfInputs: 1,
-          numberOfOutputs: 1,
-          outputChannelCount: [2]
-        });
-        pitchWorkletNode.connect(audioCtx.destination);
         workletReady = true;
       } catch (e) {
         console.warn("AudioWorklet fallback:", e);
@@ -1104,6 +1097,9 @@
       if (s.gainNode) {
         try { s.gainNode.disconnect(); } catch (e) {}
       }
+      if (s.workletNode) {
+        try { s.workletNode.disconnect(); } catch (e) {}
+      }
     });
     stemsData = [];
 
@@ -1131,9 +1127,17 @@
         var info = classified[idx];
         var gainNode = audioCtx.createGain();
         gainNode.gain.value = info.isOriginal ? 0 : 1.0;
+        var wNode = null;
 
-        if (workletReady && pitchWorkletNode) {
-          gainNode.connect(pitchWorkletNode);
+        // Cada pista té el seu propi processador WSOLA independent per evitar intermodulació entre baix, veus i bateria
+        if (workletReady) {
+          wNode = new AudioWorkletNode(audioCtx, "bass-safe-wsola", {
+            numberOfInputs: 1,
+            numberOfOutputs: 1,
+            outputChannelCount: [2]
+          });
+          gainNode.connect(wNode);
+          wNode.connect(audioCtx.destination);
         } else {
           gainNode.connect(audioCtx.destination);
         }
@@ -1143,6 +1147,7 @@
           order: info.order,
           buffer: r.buffer,
           gainNode: gainNode,
+          workletNode: wNode,
           sourceNode: null,
           muted: info.isOriginal,
           soloed: false,
@@ -1189,7 +1194,12 @@
     }
   }
 
-  function getWorkletRatio() {
+  // Per a les pistes harmòniques: pitchRatio = 2^(semitons/12) / tempo
+  // Per a la bateria: pitchRatio = 1.0 / tempo (manté el timbre intacte encara que canviïs la tonalitat)
+  function getStemWorkletRatio(isDrum) {
+    if (isDrum) {
+      return 1.0 / currentTempo;
+    }
     return Math.pow(2, currentPitch / 12) / currentTempo;
   }
 
@@ -1199,11 +1209,11 @@
 
     var now = audioCtx.currentTime + 0.03;
 
-    if (workletReady && pitchWorkletNode) {
-      pitchWorkletNode.parameters.get("pitchRatio").setValueAtTime(getWorkletRatio(), now);
-    }
-
     stemsData.forEach(function(s) {
+      if (s.workletNode) {
+        s.workletNode.parameters.get("pitchRatio").setValueAtTime(getStemWorkletRatio(s.isDrum), now);
+      }
+
       var src = audioCtx.createBufferSource();
       src.buffer = s.buffer;
       src.playbackRate.value = currentTempo;
@@ -1235,12 +1245,11 @@
   }
 
   function applyLiveRateAndPitch() {
-    if (workletReady && pitchWorkletNode && audioCtx) {
-      pitchWorkletNode.parameters.get("pitchRatio").setValueAtTime(getWorkletRatio(), audioCtx.currentTime);
-    }
-    if (!isPlaying) return;
     stemsData.forEach(function(s) {
-      if (s.sourceNode) {
+      if (s.workletNode && audioCtx) {
+        s.workletNode.parameters.get("pitchRatio").setValueAtTime(getStemWorkletRatio(s.isDrum), audioCtx.currentTime);
+      }
+      if (isPlaying && s.sourceNode) {
         s.sourceNode.playbackRate.value = currentTempo;
       }
     });
